@@ -1,11 +1,12 @@
 import clsx from 'clsx';
 import { Suspense } from 'react';
 
-import { getCollections } from 'lib/shopify';
+import { adapterFactory } from 'src/application/services/adapter-factory';
 import FilterList from './filter';
 
 async function CollectionList() {
-  const collections = await getCollections();
+  const catalog = adapterFactory.getCatalogAdapter();
+  const collections = await catalog.getCollections();
   return <FilterList list={collections} title="Collections" />;
 }
 

@@ -10,6 +10,112 @@ This template uses React Server Components, Server Actions, `Suspense`, `useOpti
 
 > Note: Looking for Next.js Commerce v1? View the [code](https://github.com/vercel/commerce/tree/v1), [demo](https://commerce-v1.vercel.store), and [release notes](https://github.com/vercel/commerce/releases/tag/v1).
 
+## Architecture
+
+This project uses **Hexagonal Architecture (Ports & Adapters)** to decouple the UI layer from external service providers. This architecture enables:
+
+- **Multiple Provider Support**: Easy integration with different ecommerce platforms (Shopify, Supabase, etc.)
+- **Testability**: Contract tests ensure adapters comply with defined interfaces
+- **Maintainability**: Changes to one provider don't affect others or the UI
+- **Flexibility**: Switch providers via environment variables without code changes
+
+### Structure
+
+```
+src/
+├── domain/              # Core business logic (framework-agnostic)
+│   ├── entities/       # Business entities (Product, Cart, Order, etc.)
+│   ├── ports/          # Interface definitions (contracts)
+│   └── errors/         # Domain-specific errors
+├── application/        # Use cases and configuration
+│   ├── services/       # AdapterFactory for dependency injection
+│   └── config/         # Environment configuration with Zod validation
+├── adapters/           # External provider implementations
+│   └── shopify/        # Shopify adapter (implements all ports)
+└── infrastructure/     # Framework-specific code
+    └── next/           # Next.js utilities
+```
+
+### Ports (Interfaces)
+
+The application defines the following ports that adapters must implement:
+
+- **CatalogPort**: Product catalog operations (search, filters, recommendations)
+- **CheckoutPort**: Cart and checkout operations
+- **OrderPort**: Order management
+- **InventoryPort**: Stock management (future)
+- **PricingPort**: Pricing and discounts (future)
+- **MessagingPort**: Notifications (future)
+
+### Adding a New Adapter
+
+To add support for a new ecommerce provider:
+
+1. **Create adapter directory**: `src/adapters/[provider-name]/`
+2. **Implement port interfaces**: Create adapter classes that implement the required ports
+3. **Add to AdapterFactory**: Update `src/application/services/adapter-factory.ts` to include your adapter
+4. **Write contract tests**: Ensure your adapter complies with port contracts
+5. **Configure environment**: Add provider-specific environment variables
+
+Example:
+
+```typescript
+// src/adapters/supabase/supabase-catalog-adapter.ts
+import type { CatalogPort } from '../../domain/ports/catalog-port';
+
+export class SupabaseCatalogAdapter implements CatalogPort {
+  async getProduct(handle: string) {
+    // Your implementation
+  }
+  // ... implement all other methods
+}
+```
+
+### Environment Configuration
+
+Configure adapters via environment variables:
+
+```bash
+# Adapter Selection
+CATALOG_ADAPTER=shopify    # Which catalog provider to use
+CHECKOUT_ADAPTER=shopify   # Which checkout provider to use
+ORDER_ADAPTER=shopify      # Which order provider to use
+
+# Shopify Configuration (when using Shopify adapters)
+SHOPIFY_STORE_DOMAIN=your-store.myshopify.com
+SHOPIFY_STOREFRONT_ACCESS_TOKEN=your-token
+SHOPIFY_REVALIDATION_SECRET=your-secret
+
+# Site Configuration
+SITE_NAME=Your Store Name
+COMPANY_NAME=Your Company
+```
+
+All environment variables are validated at runtime using Zod schemas in `src/application/config/env.ts`.
+
+### Testing
+
+This project includes comprehensive testing:
+
+```bash
+# Run all tests
+pnpm test:all
+
+# Unit tests (AdapterFactory, utilities)
+pnpm test:unit
+
+# Contract tests (verify adapters implement ports correctly)
+pnpm test:contract
+
+# Integration tests (end-to-end flows with Playwright)
+pnpm test:integration
+
+# Interactive test UI
+pnpm test:ui
+```
+
+**Contract tests** ensure that any adapter implementing a port conforms to the expected behavior. This allows you to confidently swap providers knowing the interface contract is maintained.
+
 ## Providers
 
 Vercel will only be actively maintaining a Shopify version [as outlined in our vision and strategy for Next.js Commerce](https://github.com/vercel/commerce/pull/966).

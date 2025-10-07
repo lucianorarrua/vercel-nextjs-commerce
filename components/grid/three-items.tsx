@@ -1,6 +1,6 @@
 import { GridTileImage } from 'components/grid/tile';
-import { getCollectionProducts } from 'lib/shopify';
-import type { Product } from 'lib/shopify/types';
+import { adapterFactory } from 'src/application/services/adapter-factory';
+import type { Product } from 'src/domain/entities';
 import Link from 'next/link';
 
 function ThreeItemGridItem({
@@ -43,7 +43,8 @@ function ThreeItemGridItem({
 
 export async function ThreeItemGrid() {
   // Collections that start with `hidden-*` are hidden from the search page.
-  const homepageItems = await getCollectionProducts({
+  const catalog = adapterFactory.getCatalogAdapter();
+  const homepageItems = await catalog.getCollectionProducts({
     collection: 'hidden-homepage-featured-items'
   });
 

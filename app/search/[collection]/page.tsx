@@ -1,16 +1,17 @@
-import { getCollection, getCollectionProducts } from 'lib/shopify';
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
 import Grid from 'components/grid';
 import ProductGridItems from 'components/layout/product-grid-items';
 import { defaultSort, sorting } from 'lib/constants';
+import { adapterFactory } from 'src/application/services/adapter-factory';
 
 export async function generateMetadata(props: {
   params: Promise<{ collection: string }>;
 }): Promise<Metadata> {
   const params = await props.params;
-  const collection = await getCollection(params.collection);
+  const catalog = adapterFactory.getCatalogAdapter();
+  const collection = await catalog.getCollection(params.collection);
 
   if (!collection) return notFound();
 
@@ -29,7 +30,8 @@ export default async function CategoryPage(props: {
   const params = await props.params;
   const { sort } = searchParams as { [key: string]: string };
   const { sortKey, reverse } = sorting.find((item) => item.slug === sort) || defaultSort;
-  const products = await getCollectionProducts({ collection: params.collection, sortKey, reverse });
+  const catalog = adapterFactory.getCatalogAdapter();
+  const products = await catalog.getCollectionProducts({ collection: params.collection, sortKey, reverse });
 
   return (
     <section>

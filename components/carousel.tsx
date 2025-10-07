@@ -1,10 +1,11 @@
-import { getCollectionProducts } from 'lib/shopify';
+import { adapterFactory } from 'src/application/services/adapter-factory';
 import Link from 'next/link';
 import { GridTileImage } from './grid/tile';
 
 export async function Carousel() {
   // Collections that start with `hidden-*` are hidden from the search page.
-  const products = await getCollectionProducts({ collection: 'hidden-homepage-carousel' });
+  const catalog = adapterFactory.getCatalogAdapter();
+  const products = await catalog.getCollectionProducts({ collection: 'hidden-homepage-carousel' });
 
   if (!products?.length) return null;
 

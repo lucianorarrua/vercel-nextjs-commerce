@@ -1,14 +1,15 @@
 import type { Metadata } from 'next';
 
 import Prose from 'components/prose';
-import { getPage } from 'lib/shopify';
+import { adapterFactory } from 'src/application/services/adapter-factory';
 import { notFound } from 'next/navigation';
 
 export async function generateMetadata(props: {
   params: Promise<{ page: string }>;
 }): Promise<Metadata> {
   const params = await props.params;
-  const page = await getPage(params.page);
+  const catalog = adapterFactory.getCatalogAdapter();
+  const page = await catalog.getPage(params.page);
 
   if (!page) return notFound();
 
@@ -25,7 +26,8 @@ export async function generateMetadata(props: {
 
 export default async function Page(props: { params: Promise<{ page: string }> }) {
   const params = await props.params;
-  const page = await getPage(params.page);
+  const catalog = adapterFactory.getCatalogAdapter();
+  const page = await catalog.getPage(params.page);
 
   if (!page) return notFound();
 

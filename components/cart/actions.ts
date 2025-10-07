@@ -1,13 +1,7 @@
 'use server';
 
 import { TAGS } from 'lib/constants';
-import {
-  addToCart,
-  createCart,
-  getCart,
-  removeFromCart,
-  updateCart
-} from 'lib/shopify';
+import { adapterFactory } from 'src/application/services/adapter-factory';
 import { revalidateTag } from 'next/cache';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
@@ -21,7 +15,8 @@ export async function addItem(
   }
 
   try {
-    await addToCart([{ merchandiseId: selectedVariantId, quantity: 1 }]);
+    const checkout = adapterFactory.getCheckoutAdapter();
+    await checkout.addToCart([{ merchandiseId: selectedVariantId, quantity: 1 }]);
     revalidateTag(TAGS.cart);
   } catch (e) {
     return 'Error adding item to cart';
@@ -30,7 +25,8 @@ export async function addItem(
 
 export async function removeItem(prevState: any, merchandiseId: string) {
   try {
-    const cart = await getCart();
+    const checkout = adapterFactory.getCheckoutAdapter();
+    const cart = await checkout.getCart();
 
     if (!cart) {
       return 'Error fetching cart';
@@ -41,7 +37,7 @@ export async function removeItem(prevState: any, merchandiseId: string) {
     );
 
     if (lineItem && lineItem.id) {
-      await removeFromCart([lineItem.id]);
+      await checkout.removeFromCart([lineItem.id]);
       revalidateTag(TAGS.cart);
     } else {
       return 'Item not found in cart';
@@ -61,7 +57,8 @@ export async function updateItemQuantity(
   const { merchandiseId, quantity } = payload;
 
   try {
-    const cart = await getCart();
+    const checkout = adapterFactory.getCheckoutAdapter();
+    const cart = await checkout.getCart();
 
     if (!cart) {
       return 'Error fetching cart';
@@ -73,9 +70,9 @@ export async function updateItemQuantity(
 
     if (lineItem && lineItem.id) {
       if (quantity === 0) {
-        await removeFromCart([lineItem.id]);
+        await checkout.removeFromCart([lineItem.id]);
       } else {
-        await updateCart([
+        await checkout.updateCart([
           {
             id: lineItem.id,
             merchandiseId,
@@ -85,7 +82,7 @@ export async function updateItemQuantity(
       }
     } else if (quantity > 0) {
       // If the item doesn't exist in the cart and quantity > 0, add it
-      await addToCart([{ merchandiseId, quantity }]);
+      await checkout.addToCart([{ merchandiseId, quantity }]);
     }
 
     revalidateTag(TAGS.cart);
@@ -96,11 +93,13 @@ export async function updateItemQuantity(
 }
 
 export async function redirectToCheckout() {
-  let cart = await getCart();
+  const checkout = adapterFactory.getCheckoutAdapter();
+  let cart = await checkout.getCart();
   redirect(cart!.checkoutUrl);
 }
 
 export async function createCartAndSetCookie() {
-  let cart = await createCart();
+  const checkout = adapterFactory.getCheckoutAdapter();
+  let cart = await checkout.createCart();
   (await cookies()).set('cartId', cart.id!);
 }
