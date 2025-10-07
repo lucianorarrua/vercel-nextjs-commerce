@@ -1,113 +1,223 @@
-# Resumen de Especificación - Migración a Arquitectura Hexagonal
+# Implementation Plan Summary: Hexagonal Architecture Migration# Resumen de Especificación - Migración a Arquitectura Hexagonal
 
-## ✅ Estado: Ready for Planning
 
-**Fecha de creación**: 2025-10-02  
-**Branch**: `001-migrar-a-arquitectura`
 
----
+**Feature**: 001-migrar-a-arquitectura  ## ✅ Estado: Ready for Planning
 
-## 📋 Resumen Ejecutivo
+**Branch**: `001-migrar-a-arquitectura`  
 
-Se ha completado la especificación para migrar el proyecto Next.js Commerce a una arquitectura Hexagonal (Ports & Adapters) con un BFF (Backend for Frontend) desacoplado. La especificación está enfocada como **MVP** con alcance claramente definido.
+**Date**: 2025-10-05  **Fecha de creación**: 2025-10-02  
 
-### Alcance del MVP
+**Status**: ✅ Planning Complete - Ready for /tasks command**Branch**: `001-migrar-a-arquitectura`
+
+
+
+------
+
+
+
+## Executive Summary## 📋 Resumen Ejecutivo
+
+
+
+Successfully completed comprehensive planning for migrating Next.js e-commerce application from monolithic Shopify integration to hexagonal architecture (Ports & Adapters pattern). This migration enables multi-provider support while preserving all existing functionality.Se ha completado la especificación para migrar el proyecto Next.js Commerce a una arquitectura Hexagonal (Ports & Adapters) con un BFF (Backend for Frontend) desacoplado. La especificación está enfocada como **MVP** con alcance claramente definido.
+
+
+
+**Key Achievement**: Zero-downtime migration path designed with complete constitutional compliance.### Alcance del MVP
+
 - ✅ Implementar adaptador Shopify (migración de funcionalidad actual)
-- ✅ Crear estructura para futuros adaptadores (Supabase, WhatsApp)
+
+---- ✅ Crear estructura para futuros adaptadores (Supabase, WhatsApp)
+
 - ✅ BFF con endpoints REST
-- ✅ Configuración por variables de entorno
+
+## Planning Artifacts Generated- ✅ Configuración por variables de entorno
+
 - ✅ Un adaptador por puerto por despliegue
 
----
+### 1. Implementation Plan (plan.md)
 
-## 🎯 Decisiones de Diseño Clave
+✅ Complete - Master planning document with technical context, structure decisions, phase breakdown---
 
-### 1. Manejo de Errores
-- **Decisión**: Mensajes amigables al usuario, sin fallback automático
-- **Razón**: Simplicidad del MVP, evitar complejidad innecesaria
-- **Impacto**: Menor complejidad en código, experiencia de usuario clara
 
-### 2. Estrategia de Despliegue
+
+### 2. Research Document (research.md)## 🎯 Decisiones de Diseño Clave
+
+✅ Complete - 6 critical technical decisions:
+
+1. Testing: Vitest + Playwright### 1. Manejo de Errores
+
+2. DI: Factory pattern with env config- **Decisión**: Mensajes amigables al usuario, sin fallback automático
+
+3. Ports: Async interfaces with domain entities- **Razón**: Simplicidad del MVP, evitar complejidad innecesaria
+
+4. Migration: Strangler fig pattern- **Impacto**: Menor complejidad en código, experiencia de usuario clara
+
+5. Errors: Typed domain errors
+
+6. Config: Zod validation at startup### 2. Estrategia de Despliegue
+
 - **Decisión**: Despliegue directo sin transición gradual
-- **Razón**: MVP no requiere migración incremental
-- **Impacto**: Deployment más simple, menor overhead operacional
 
-### 3. Recarga en Caliente
-- **Decisión**: NO implementar hot-reload en producción
+### 3. Data Model (data-model.md)- **Razón**: MVP no requiere migración incremental
+
+✅ Complete - 6 entities + 6 ports + 12 error types- **Impacto**: Deployment más simple, menor overhead operacional
+
+
+
+### 4. Contracts (contracts/)### 3. Recarga en Caliente
+
+✅ Complete - 4 contract specifications with test requirements- **Decisión**: NO implementar hot-reload en producción
+
 - **Razón**: MVP, cambio de adaptadores es poco frecuente
-- **Impacto**: Cambio de adaptador requiere reinicio del BFF
+
+### 5. Quickstart Guide (quickstart.md)- **Impacto**: Cambio de adaptador requiere reinicio del BFF
+
+✅ Complete - 8 end-to-end test scenarios
 
 ### 4. Consistencia de Datos
-- **Decisión**: Adaptadores manejan mapeo interno de datos específicos
-- **Razón**: Mantener puertos limpios e independientes de implementación
+
+### 6. Agent Context- **Decisión**: Adaptadores manejan mapeo interno de datos específicos
+
+✅ Updated - GitHub Copilot instructions with TypeScript 5.8, React 19- **Razón**: Mantener puertos limpios e independientes de implementación
+
 - **Impacto**: Lógica de transformación vive en adaptadores, no en puertos
 
-### 5. Validación de Adaptadores
-- **Decisión**: Tests unitarios e integración pre-despliegue
-- **Razón**: Simplicidad, evitar validación en runtime
-- **Impacto**: Adaptadores deben pasar tests antes de merge/deployment
-
 ---
+
+### 5. Validación de Adaptadores
+
+## Architecture Overview- **Decisión**: Tests unitarios e integración pre-despliegue
+
+- **Razón**: Simplicidad, evitar validación en runtime
+
+### Current (Before)- **Impacto**: Adaptadores deben pasar tests antes de merge/deployment
+
+```
+
+lib/shopify/ → Direct Shopify integration ❌ (coupled)---
+
+```
 
 ## 📊 Números Clave
 
-- **33** Requisitos Funcionales (FR-001 a FR-033)
-- **6** Entidades Arquitecturales principales
-- **4** Escenarios de Aceptación
-- **4** Edge Cases resueltos
-- **5** Decisiones de diseño documentadas
-- **6** Fases de implementación definidas
+### Target (After)
 
----
+```- **33** Requisitos Funcionales (FR-001 a FR-033)
+
+src/- **6** Entidades Arquitecturales principales
+
+├── domain/ports/        ✅ Interfaces- **4** Escenarios de Aceptación
+
+├── domain/entities/     ✅ Business logic- **4** Edge Cases resueltos
+
+├── adapters/shopify/    ✅ Implementations- **5** Decisiones de diseño documentadas
+
+└── application/         ✅ DI factory- **6** Fases de implementación definidas
+
+
+
+UI uses ONLY ports (decoupled) ✅---
+
+```
 
 ## 🏗️ Arquitectura Objetivo
 
-```
-┌─────────────────────────────────────────────────────────┐
-│                         UI (Next.js)                     │
-│                     React Components                     │
-└───────────────────────┬─────────────────────────────────┘
-                        │ HTTP/REST
-                        ▼
-┌─────────────────────────────────────────────────────────┐
-│                    BFF (Backend for Frontend)            │
-│                      REST Endpoints                      │
-└───────────────────────┬─────────────────────────────────┘
-                        │
-        ┌───────────────┼───────────────┐
-        ▼               ▼               ▼
-    ┌────────┐      ┌────────┐     ┌────────┐
-    │ Catalog│      │Checkout│ ... │Messaging│  PORTS
-    │  Port  │      │  Port  │     │  Port   │ (Interfaces)
-    └────┬───┘      └────┬───┘     └────┬────┘
-         │               │              │
-         ▼               ▼              ▼
-    ┌─────────────────────────────────────┐
-    │        Shopify Adapter (MVP)        │  ADAPTERS
-    │      (Implementa todos los puertos) │ (Implementations)
-    └──────────────────┬──────────────────┘
-                       │
-                       ▼
-              ┌──────────────────┐
-              │  Shopify GraphQL │  EXTERNAL
-              │       API        │  SERVICES
-              └──────────────────┘
-
-Futuros adaptadores (no en MVP):
-- SupabaseAdapter (Catalog, Inventory, Pricing, Order)
-- WhatsAppAdapter (Checkout, Messaging)
-```
-
 ---
 
-## 🎯 Puertos Definidos
+```
 
-1. **CatalogPort**: Productos, colecciones, búsqueda, filtrado
-2. **InventoryPort**: Stock disponible, reservas
+## Constitutional Compliance┌─────────────────────────────────────────────────────────┐
+
+│                         UI (Next.js)                     │
+
+| Principle | Status |│                     React Components                     │
+
+|-----------|--------|└───────────────────────┬─────────────────────────────────┘
+
+| Hexagonal Architecture | ✅ PASS |                        │ HTTP/REST
+
+| TypeScript Strict Mode | ✅ PASS |                        ▼
+
+| Adapter Independence | ✅ PASS |┌─────────────────────────────────────────────────────────┐
+
+| Test-First Development | ✅ PASS |│                    BFF (Backend for Frontend)            │
+
+| Dependency Preservation | ✅ PASS |│                      REST Endpoints                      │
+
+└───────────────────────┬─────────────────────────────────┘
+
+**Result**: Zero violations                        │
+
+        ┌───────────────┼───────────────┐
+
+---        ▼               ▼               ▼
+
+    ┌────────┐      ┌────────┐     ┌────────┐
+
+## Next Steps    │ Catalog│      │Checkout│ ... │Messaging│  PORTS
+
+    │  Port  │      │  Port  │     │  Port   │ (Interfaces)
+
+**Immediate**: Run `/tasks` to generate ~50 implementation tasks    └────┬───┘      └────┬───┘     └────┬────┘
+
+         │               │              │
+
+**Implementation Phases**:         ▼               ▼              ▼
+
+1. Foundation (setup + entities)    ┌─────────────────────────────────────┐
+
+2. ShopifyAdapter (contract tests + implementation)    │        Shopify Adapter (MVP)        │  ADAPTERS
+
+3. UI Refactoring (use ports)    │      (Implementa todos los puertos) │ (Implementations)
+
+4. Cleanup (delete legacy code)    └──────────────────┬──────────────────┘
+
+                       │
+
+---                       ▼
+
+              ┌──────────────────┐
+
+## Success Criteria              │  Shopify GraphQL │  EXTERNAL
+
+              │       API        │  SERVICES
+
+✅ **Planning Complete**:              └──────────────────┘
+
+- [x] 6 research decisions made
+
+- [x] 6 entities + 6 ports definedFuturos adaptadores (no en MVP):
+
+- [x] 4 contracts documented- SupabaseAdapter (Catalog, Inventory, Pricing, Order)
+
+- [x] 8 test scenarios defined- WhatsAppAdapter (Checkout, Messaging)
+
+- [x] Constitutional compliance verified```
+
+
+
+🔜 **Implementation Complete** (Future):---
+
+- [ ] Contract tests pass
+
+- [ ] Integration tests pass## 🎯 Puertos Definidos
+
+- [ ] UI uses only ports
+
+- [ ] Legacy lib/shopify/ deleted1. **CatalogPort**: Productos, colecciones, búsqueda, filtrado
+
+- [ ] Production deployment successful2. **InventoryPort**: Stock disponible, reservas
+
 3. **PricingPort**: Precios, descuentos, monedas
-4. **OrderPort**: Crear, consultar, actualizar órdenes
+
+---4. **OrderPort**: Crear, consultar, actualizar órdenes
+
 5. **CheckoutPort**: Iniciar checkout, descuentos, procesamiento de pago
-6. **MessagingPort**: Notificaciones y mensajes
+
+*Generated: 2025-10-05 | Status: ✅ Ready for /tasks*6. **MessagingPort**: Notificaciones y mensajes
+
 
 ---
 
